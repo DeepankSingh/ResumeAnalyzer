@@ -78,7 +78,8 @@ async onAnalyzeClick() {
   const reqObj = {
     jobDescription: this.jobDescription,
     resumeFile: convertedFile,
-    fileName: this.selectedFile.name
+    fileName: this.selectedFile.name,
+    resumeFileBytes: null
   } 
 
   await this.resumeAnalyzerService.analyzeResume(reqObj).then((response) => {

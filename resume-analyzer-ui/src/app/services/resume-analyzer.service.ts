@@ -14,7 +14,7 @@ export class ResumeAnalyzerService {
   private apiUrl = environment.apiUrl;
 
   analyzeResume(requestParam:any) {
-    return firstValueFrom(this.http.post(this.apiUrl+'/api/ResumeAnalyzer/analyze', requestParam));
+    return firstValueFrom(this.http.post(this.apiUrl+'/api/ResumeAnalysis/analyze', requestParam));
   }
 
 

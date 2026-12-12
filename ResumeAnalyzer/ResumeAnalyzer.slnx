@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="ResumeAnalyzer/ResumeAnalyzer.csproj" />
+  <Project Path="ResumeAnalyzerBL/ResumeAnalyzerBL.csproj" />
+  <Project Path="ResumeAnalyzerDAL/ResumeAnalyzerDAL.csproj" />
+</Solution>
