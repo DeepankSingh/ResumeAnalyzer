@@ -25,6 +25,10 @@ namespace ResumeAnalyzerBL.Behaviours
 			{
 				cfg.CreateMap<ResumeRequestBL, ResumeRequestDAL>();
 				cfg.CreateMap<ResumeRequestDAL, ResumeRequestBL>();
+
+				cfg.CreateMap<ResumeAnalyzerDAL.Contracts.Responses.ResumeSections, ResumeAnalyzerBL.Contracts.Responses.ResumeSections>();
+
+				cfg.CreateMap<ResumeAnalyzerDAL.Contracts.Responses.JobDescriptionSections,ResumeAnalyzerBL.Contracts.Responses.JobDescriptionSections>();
 			}, NullLoggerFactory.Instance);
 			_ResumeDetailsMapper = new Mapper(configuration);
 		}
@@ -61,17 +65,37 @@ namespace ResumeAnalyzerBL.Behaviours
 			ResumeRequestDAL resumeRequestDAL = new ResumeRequestDAL();
 
 			resumeRequestDAL = _ResumeDetailsMapper.Map<ResumeRequestBL, ResumeRequestDAL>(resumeRequestBL);
-			if (resumeRequestBL.ResumeFileBytes != null)
-			{
-				resumeResponseBL.resumeText = await BehaviourObjDAL.ExtractText(resumeRequestBL.ResumeFileBytes);
-				return resumeResponseBL;
-			}
-			else
+
+
+			if (resumeRequestBL.ResumeFileBytes == null || resumeRequestBL.ResumeFileBytes.Length == 0)
 			{
 				resumeResponseBL.ErrorMessage = "Resume file is empty.";
 				return resumeResponseBL;
-
 			}
+
+			if (string.IsNullOrWhiteSpace(resumeRequestBL.JobDescription))
+			{
+				resumeResponseBL.ErrorMessage = "Job description is empty.";
+				return resumeResponseBL;
+			}
+
+			// Step 1: Extract raw text from Resume PDF
+			string resumeText = await BehaviourObjDAL.ExtractText(resumeRequestBL.ResumeFileBytes);
+
+			// Step 2: Extract Resume Sections
+			ResumeAnalyzerDAL.Contracts.Responses.ResumeSections resumeSectionsDAL = BehaviourObjDAL.ExtractResumeSections(resumeText);
+
+			ResumeAnalyzerDAL.Contracts.Responses.JobDescriptionSections jdSectionsDAL = BehaviourObjDAL.ExtractJDSections(resumeRequestBL.JobDescription);
+
+			// Step 4: Assign extracted data to response
+			resumeResponseBL.resumeText = resumeText;
+			resumeResponseBL.ResumeSections = _ResumeDetailsMapper.Map<ResumeAnalyzerBL.Contracts.Responses.ResumeSections>(resumeSectionsDAL);
+
+			resumeResponseBL.JDSections = _ResumeDetailsMapper.Map<ResumeAnalyzerBL.Contracts.Responses.JobDescriptionSections>(jdSectionsDAL);
+
+			resumeResponseBL.SuccessMessage = "Resume and Job Description sections extracted successfully.";
+
+			return resumeResponseBL;
 		}
 	}
 }
